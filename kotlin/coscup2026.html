@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F4F3">
+<title>講師現況</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;600&display=swap&subset=latin" rel="stylesheet">
+
+<style>
+:root{
+  --paper:#F2F4F3;
+  --card:#FFFFFF;
+  --ink:#16211F;
+  --muted:#6B7A76;
+  --faint:#9AA8A3;
+  --rule:#D3DBD7;
+  --live:#D81E5B;
+  --soon:#1F6F8B;
+  --mono:"Chivo Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Hiragino Sans TC", system-ui, sans-serif;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.5;
+  -webkit-text-size-adjust:100%;
+  padding-bottom:3rem;
+}
+
+.wrap{max-width:560px;margin:0 auto;padding:0 1rem}
+
+/* ---------- header ---------- */
+.top{
+  position:sticky;top:0;z-index:20;
+  background:var(--paper);
+  border-bottom:1px solid var(--rule);
+  padding-top:env(safe-area-inset-top);
+}
+.top-inner{max-width:560px;margin:0 auto;padding:.7rem 1rem .6rem}
+.top-row{display:flex;align-items:baseline;gap:.6rem}
+.clock{
+  font-family:var(--mono);font-weight:600;
+  font-size:1.5rem;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.title{font-size:.95rem;font-weight:600;letter-spacing:.02em}
+.top-meta{
+  display:flex;align-items:center;gap:.5rem;
+  margin-top:.35rem;
+  font-size:.75rem;color:var(--muted);
+}
+.stamp{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+button.refresh{
+  font:inherit;font-size:.75rem;
+  font-family:var(--sans);
+  color:var(--ink);background:var(--card);
+  border:1px solid var(--rule);border-radius:999px;
+  padding:.2rem .7rem;cursor:pointer;
+  margin-left:auto;
+}
+button.refresh:hover{border-color:var(--muted)}
+button.refresh[data-busy="1"]{opacity:.5;pointer-events:none}
+:focus-visible{outline:2px solid var(--soon);outline-offset:2px}
+
+input.find{
+  width:100%;margin-top:.55rem;
+  font:inherit;font-size:.85rem;font-family:var(--sans);
+  color:var(--ink);background:var(--card);
+  border:1px solid var(--rule);border-radius:6px;
+  padding:.4rem .6rem;
+}
+input.find::placeholder{color:var(--faint)}
+
+.banner{
+  background:#FDF3E7;border-bottom:1px solid #EBD9C2;
+  color:#7A5A2E;font-size:.78rem;
+  padding:.45rem 1rem;text-align:center;
+}
+
+/* ---------- list ---------- */
+.list{padding-top:.9rem}
+
+.card{
+  display:grid;
+  grid-template-columns:4.6rem 1fr;
+  gap:0 .85rem;
+  background:var(--card);
+  border:1px solid var(--rule);
+  border-radius:8px;
+  padding:.7rem .85rem;
+  margin-bottom:.5rem;
+}
+.card-time{
+  font-family:var(--mono);font-size:.8rem;
+  font-variant-numeric:tabular-nums;
+  color:var(--muted);
+  line-height:1.35;
+  padding-top:.15rem;
+}
+.card-time b{display:block;font-weight:600;color:var(--ink)}
+.card-body{min-width:0}
+
+.name{font-size:1.05rem;font-weight:600;letter-spacing:.01em}
+.where{font-size:.85rem;color:var(--soon);margin-top:.05rem}
+.topic{font-size:.85rem;color:var(--muted);margin-top:.2rem}
+.booth{font-size:.78rem;color:var(--faint);margin-top:.25rem}
+.note{
+  font-size:.82rem;margin-top:.4rem;
+  padding-left:.6rem;border-left:2px solid var(--live);
+  color:var(--ink);
+}
+.topic a,.note a{
+  color:inherit;
+  text-decoration:underline;
+  text-decoration-color:var(--soon);
+  text-underline-offset:3px;
+  overflow-wrap:anywhere;
+}
+.topic a:hover,.note a:hover{color:var(--soon)}
+.card.past .topic a{text-decoration:none}
+
+.tag{
+  float:right;margin-left:.5rem;
+  font-family:var(--mono);font-size:.68rem;font-weight:600;
+  letter-spacing:.04em;text-transform:uppercase;
+  padding:.1rem .4rem;border-radius:3px;
+  color:var(--muted);background:var(--paper);
+}
+
+/* live */
+.card.live{
+  border-color:var(--live);
+  box-shadow:0 1px 0 var(--live), 0 6px 16px -10px rgba(216,30,91,.5);
+}
+.card.live .card-time b{color:var(--live)}
+.card.live .tag{color:#fff;background:var(--live)}
+.card.live .name{font-size:1.15rem}
+
+/* past */
+.card.past{opacity:.45;padding-top:.5rem;padding-bottom:.5rem}
+.card.past .topic,.card.past .booth{display:none}
+.card.past .name{font-size:.95rem;font-weight:500}
+
+/* ---------- the now rule (signature) ---------- */
+.nowrule{
+  display:flex;align-items:center;gap:.6rem;
+  margin:1.1rem 0 .9rem;
+  color:var(--live);
+}
+.nowrule .lbl{
+  font-family:var(--mono);font-weight:600;font-size:.72rem;
+  letter-spacing:.12em;text-transform:uppercase;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.nowrule .bar{flex:1;height:1px;background:var(--live)}
+.nowrule .dot{
+  width:7px;height:7px;border-radius:50%;background:var(--live);
+  flex:none;
+}
+@media (prefers-reduced-motion:no-preference){
+  .nowrule .dot{animation:beat 2.4s ease-in-out infinite}
+}
+@keyframes beat{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.35;transform:scale(.8)}
+}
+
+/* ---------- sections ---------- */
+.sec{
+  font-family:var(--mono);font-size:.7rem;font-weight:600;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:var(--faint);
+  margin:1.6rem 0 .6rem;
+  padding-bottom:.3rem;border-bottom:1px solid var(--rule);
+}
+
+.empty{
+  text-align:center;color:var(--muted);
+  font-size:.9rem;padding:3rem 1rem;
+}
+
+footer{
+  max-width:560px;margin:2rem auto 0;padding:1rem;
+  font-size:.72rem;color:var(--faint);line-height:1.7;
+  border-top:1px solid var(--rule);
+}
+footer code{font-family:var(--mono);font-size:.95em}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-inner">
+    <div class="top-row">
+      <span class="clock" id="clock">--:--</span>
+      <span class="title">講師現況</span>
+    </div>
+    <div class="top-meta">
+      <span>資料整理於 <span class="stamp" id="stamp">—</span></span>
+      <button class="refresh" id="refresh" type="button">重新整理</button>
+    </div>
+    <input class="find" id="find" type="search" placeholder="搜尋姓名、教室或講題" autocomplete="off">
+  </div>
+</div>
+
+<div id="banner"></div>
+
+<main class="wrap">
+  <div class="list" id="list">
+    <div class="empty">載入中…</div>
+  </div>
+</main>
+
+<footer class="wrap">
+  <div id="parsenote"></div>
+  資料來自人力更新，僅供參考。
+  <!-- 資料來自議程試算表，非即時。Google 試算表的公開輸出約每 5 分鐘更新一次，
+  講師剛改完的內容可能要稍等才會出現在這裡。 -->
+</footer>
+
+<script>
+/* =======================================================================
+   設定：改這一段就好
+   ======================================================================= */
+
+// 試算表「檔案 → 分享 → 發布到網路 → 選分頁 → CSV」拿到的網址
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwErjqZdxuVymLDqNSIFe1ZFC9E-80D5VxdACDEhlUzwbsMp6Mvijdk-9TL8b0cE80iQ0eRV3TXKqp/pub?gid=0&single=true&output=csv";
+
+// 議程表「日期」欄如果填 D1 / D2，在這裡對應到真正的日期
+const DAYS = {
+  "D1": "2026-08-15",
+  "D2": "2026-08-16"
+};
+
+// 自動重新抓取的間隔（秒）。設成 0 就只靠手動按鈕。
+const AUTO_REFRESH_SECONDS = 90;
+
+/* =======================================================================
+   以下不用改
+   ======================================================================= */
+
+// 測試用：網址加 ?now=2026-08-15T14:30 可以假裝現在是那個時間，
+// 活動前就能確認高亮跟排序是對的。
+const FAKE_NOW = (() => {
+  const p = new URLSearchParams(location.search).get("now");
+  if (!p) return null;
+  const d = new Date(p);
+  return isNaN(d) ? null : d;
+})();
+const FAKE_OFFSET = FAKE_NOW ? FAKE_NOW.getTime() - Date.now() : 0;
+const now = () => new Date(Date.now() + FAKE_OFFSET);
+
+let rows = [];          // 上一次成功抓到的資料
+let stampedAt = null;   // 上一次成功抓取的本地時間
+let skipped = 0;        // 格式有問題被略過的列數
+let didScroll = false;
+
+/* ---------- CSV 解析（支援引號、換行、跳脫） ---------- */
+function parseCSV(text){
+  const out = [];
+  let row = [], field = "", q = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){
+      if (c === '"'){
+        if (text[i+1] === '"'){ field += '"'; i++; }
+        else q = false;
+      } else field += c;
+    } else {
+      if (c === '"') q = true;
+      else if (c === ","){ row.push(field); field = ""; }
+      else if (c === "\n"){ row.push(field); out.push(row); row = []; field = ""; }
+      else if (c === "\r"){ /* skip */ }
+      else field += c;
+    }
+  }
+  row.push(field);
+  if (row.length > 1 || row[0] !== "") out.push(row);
+  return out;
+}
+
+/* ---------- 欄位對應：容忍不同寫法 ---------- */
+const ALIASES = {
+  name:  ["姓名","名字","講師","講者","name"],
+  day:   ["日期","天","day","date"],
+  start: ["開始","開始時間","start"],
+  end:   ["結束","結束時間","end"],
+  room:  ["地點","教室","場地","room","location"],
+  topic: ["題目","講題","主題","title"],
+  booth: ["常駐攤位","攤位","booth"],
+  note:  ["狀態","目前狀態","備註","status"],
+  topicUrl: ["題目連結","講題連結","連結","link","url"],
+  noteUrl:  ["狀態連結","備註連結"]
+};
+
+// 只放行 http / https，擋掉 javascript: 之類的東西
+function safeUrl(v){
+  const s = String(v || "").trim();
+  if (!s) return "";
+  try {
+    const u = new URL(s);
+    return (u.protocol === "http:" || u.protocol === "https:") ? s : "";
+  } catch { return ""; }
+}
+
+function mapHeader(header){
+  const norm = s => String(s).replace(/\s|　/g, "").toLowerCase();
+  const idx = {};
+  header.forEach((h, i) => {
+    const n = norm(h);
+    for (const key in ALIASES){
+      if (ALIASES[key].some(a => norm(a) === n)) idx[key] = i;
+    }
+  });
+  return idx;
+}
+
+/* ---------- 時間解析：什麼都可能被打進去，全部當成不可信 ---------- */
+function cleanTime(v){
+  if (!v) return null;
+  let s = String(v).trim().replace(/：/g, ":").replace(/\s/g, "");
+  const m = s.match(/^(\d{1,2}):(\d{2})/);   // 也吃得下 14:00:00
+  if (!m) return null;
+  const h = +m[1], mi = +m[2];
+  if (h > 23 || mi > 59) return null;
+  return { h, mi };
+}
+
+function cleanDay(v){
+  if (!v) return null;
+  const s = String(v).trim().toUpperCase().replace(/\s/g, "");
+  if (DAYS[s]) return DAYS[s];                       // D1 / D2
+  const dm = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (dm) return `${dm[1]}-${String(+dm[2]).padStart(2,"0")}-${String(+dm[3]).padStart(2,"0")}`;
+  const md = s.match(/^(\d{1,2})[\/月](\d{1,2})/);   // 8/15 或 8月15
+  if (md){
+    const y = new Date(Object.values(DAYS)[0] || Date.now()).getFullYear();
+    return `${y}-${String(+md[1]).padStart(2,"0")}-${String(+md[2]).padStart(2,"0")}`;
+  }
+  const dn = s.match(/^(?:DAY)?(\d)$/);              // 1 / 2 / DAY1
+  if (dn && DAYS["D" + dn[1]]) return DAYS["D" + dn[1]];
+  return null;
+}
+
+function toDate(dayISO, t){
+  const [y, m, d] = dayISO.split("-").map(Number);
+  return new Date(y, m - 1, d, t.h, t.mi, 0, 0);
+}
+
+/* ---------- 把 CSV 變成資料 ---------- */
+function buildRows(csvText){
+  const table = parseCSV(csvText).filter(r => r.some(c => String(c).trim() !== ""));
+  if (!table.length) return { list: [], bad: 0 };
+
+  const idx = mapHeader(table[0]);
+  if (idx.name === undefined) throw new Error("找不到「姓名」欄，請確認試算表第一列是標題列");
+
+  const list = [];
+  let bad = 0;
+
+  for (let i = 1; i < table.length; i++){
+    const r = table[i];
+    const get = k => (idx[k] === undefined ? "" : String(r[idx[k]] ?? "").trim());
+
+    const name = get("name");
+    if (!name) continue;                       // 沒名字的列直接跳過，不算錯
+
+    const item = {
+      name,
+      room:  get("room"),
+      topic: get("topic"),
+      booth: get("booth"),
+      note:  get("note"),
+      topicUrl: safeUrl(get("topicUrl")),
+      noteUrl:  safeUrl(get("noteUrl")),
+      start: null, end: null, timeText: ""
+    };
+
+    const day = cleanDay(get("day"));
+    const st  = cleanTime(get("start"));
+    const en  = cleanTime(get("end"));
+
+    if (day && st){
+      item.start = toDate(day, st);
+      item.end   = en ? toDate(day, en) : new Date(item.start.getTime() + 45*60000);
+      if (item.end <= item.start) item.end = new Date(item.start.getTime() + 45*60000);
+      item.timeText = `${String(st.h).padStart(2,"0")}:${String(st.mi).padStart(2,"0")}`;
+      item.endText  = item.end.getHours().toString().padStart(2,"0") + ":" +
+                      item.end.getMinutes().toString().padStart(2,"0");
+      item.dayLabel = Object.keys(DAYS).find(k => DAYS[k] === day) || "";
+    } else if (get("day") || get("start")) {
+      bad++;                                   // 有填但看不懂 → 當成沒議程，並記一筆
+    }
+
+    list.push(item);
+  }
+
+  list.sort((a, b) => {
+    if (a.start && b.start) return a.start - b.start;
+    if (a.start) return -1;
+    if (b.start) return 1;
+    return a.name.localeCompare(b.name, "zh-Hant");
+  });
+
+  return { list, bad };
+}
+
+/* ---------- 抓資料 ---------- */
+async function load(){
+  if (!CSV_URL || CSV_URL.startsWith("PASTE_")){
+    rows = demoRows();
+    stampedAt = now();
+    skipped = 0;
+    setBanner("目前顯示的是範例資料。把試算表的 CSV 網址填進程式碼最上面的 CSV_URL 就會換成真的。");
+    render();
+    return;
+  }
+
+  const btn = document.getElementById("refresh");
+  btn.dataset.busy = "1";
+
+  try {
+    const res = await fetch(CSV_URL + (CSV_URL.includes("?") ? "&" : "?") + "t=" + Date.now(),
+                            { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = await res.text();
+    const built = buildRows(text);
+    rows = built.list;
+    skipped = built.bad;
+    stampedAt = now();
+    setBanner("");
+  } catch (err){
+    if (rows.length){
+      setBanner("更新失敗，以下是 " + fmtTime(stampedAt) + " 抓到的資料。");
+    } else {
+      setBanner("讀不到資料：" + err.message);
+    }
+  } finally {
+    btn.dataset.busy = "";
+    render();
+  }
+}
+
+function setBanner(msg){
+  document.getElementById("banner").innerHTML =
+    msg ? `<div class="banner">${esc(msg)}</div>` : "";
+}
+
+/* ---------- 畫面 ---------- */
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+// 有網址就包成連結，沒有就純文字。先跳脫再組標籤。
+function withLink(text, url){
+  const t = esc(text);
+  return url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${t}</a>` : t;
+}
+
+function fmtTime(d){
+  if (!d) return "—";
+  return d.getHours().toString().padStart(2,"0") + ":" +
+         d.getMinutes().toString().padStart(2,"0");
+}
+
+function stateOf(item, t){
+  if (!item.start) return "none";
+  if (t < item.start) return "soon";
+  if (t <= item.end)  return "live";
+  return "past";
+}
+
+function cardHTML(item, state){
+  const tagText = { live:"進行中", soon:"稍後", past:"已結束" }[state] || "";
+  const time = item.start
+    ? `<b>${item.timeText}</b>${item.endText || ""}${item.dayLabel ? `<span style="display:block;opacity:.6">${esc(item.dayLabel)}</span>` : ""}`
+    : `<b>—</b>`;
+
+  return `<article class="card ${state}">
+    <div class="card-time">${time}</div>
+    <div class="card-body">
+      ${tagText ? `<span class="tag">${tagText}</span>` : ""}
+      <div class="name">${esc(item.name)}</div>
+      ${item.room  ? `<div class="where">${esc(item.room)}</div>` : ""}
+      ${item.topic ? `<div class="topic">${withLink(item.topic, item.topicUrl)}</div>` : ""}
+      ${item.booth ? `<div class="booth">常駐 ${esc(item.booth)}</div>` : ""}
+      ${item.note  ? `<div class="note">${withLink(item.note, item.noteUrl)}</div>` : ""}
+    </div>
+  </article>`;
+}
+
+function render(){
+  const t = now();
+  const q = document.getElementById("find").value.trim().toLowerCase();
+  const match = it => !q || [it.name, it.room, it.topic, it.booth, it.note]
+    .join(" ").toLowerCase().includes(q);
+
+  const scheduled = rows.filter(r => r.start && match(r));
+  const loose     = rows.filter(r => !r.start && match(r));
+
+  let html = "";
+
+  if (!scheduled.length && !loose.length){
+    html = `<div class="empty">${rows.length ? "沒有符合的講師" : "還沒有資料"}</div>`;
+  } else {
+    let ruled = false;
+    scheduled.forEach(it => {
+      const st = stateOf(it, t);
+      if (!ruled && st !== "past"){
+        html += `<div class="nowrule" id="nowrule">
+                   <span class="dot"></span>
+                   <span class="lbl">現在 ${fmtTime(t)}</span>
+                   <span class="bar"></span>
+                 </div>`;
+        ruled = true;
+      }
+      html += cardHTML(it, st);
+    });
+    if (!ruled && scheduled.length){
+      html += `<div class="nowrule" id="nowrule">
+                 <span class="dot"></span>
+                 <span class="lbl">現在 ${fmtTime(t)}・議程都結束了</span>
+                 <span class="bar"></span>
+               </div>`;
+    }
+    if (loose.length){
+      html += `<div class="sec">只在攤位 / 無議程</div>`;
+      loose.forEach(it => { html += cardHTML(it, "none"); });
+    }
+  }
+
+  document.getElementById("list").innerHTML = html;
+  document.getElementById("stamp").textContent = fmtTime(stampedAt);
+  document.getElementById("clock").textContent = fmtTime(t);
+  document.getElementById("parsenote").innerHTML =
+    skipped ? `有 ${skipped} 列的日期或時間看不懂，已當成「無議程」顯示。<br>` : "";
+
+  if (!didScroll && !q){
+    didScroll = true;
+    const el = document.getElementById("nowrule");
+    if (el){
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() =>
+        el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }));
+    }
+  }
+}
+
+/* ---------- 範例資料（還沒填 CSV_URL 時用，時間相對現在產生） ---------- */
+function demoRows(){
+  const t = now();
+  const at = min => new Date(t.getTime() + min * 60000);
+  const hm = d => d.getHours().toString().padStart(2,"0") + ":" +
+                  d.getMinutes().toString().padStart(2,"0");
+  const mk = (name, s, e, room, topic, booth, note, topicUrl) => ({
+    name, room, topic, booth, note, topicUrl: topicUrl || "", noteUrl: "",
+    start: s, end: e, timeText: hm(s), endText: hm(e), dayLabel: ""
+  });
+  return [
+    mk("林佩儀", at(-150), at(-105), "301 教室", "從零開始的可觀測性", "", ""),
+    mk("陳大明", at(-20),  at(25),   "302 教室", "那些年我們踩過的 CI 坑", "B-12", "臨時換到 303，抱歉！",
+       "https://example.com/slides"),
+    mk("黃冠廷", at(40),   at(85),   "301 教室", "設計系統要怎麼不爛掉", "", ""),
+    mk("Sarah Lin", at(180), at(225), "402 教室", "Edge runtime 實戰", "A-03", ""),
+    { name:"吳承翰", room:"", topic:"", booth:"C-07", note:"整天都在攤位，歡迎來聊",
+      topicUrl:"", noteUrl:"", start:null, end:null, timeText:"" }
+  ];
+}
+
+/* ---------- 啟動 ---------- */
+document.getElementById("refresh").addEventListener("click", load);
+document.getElementById("find").addEventListener("input", render);
+
+load();
+setInterval(render, 30000);                       // 只重算狀態，不連網
+if (AUTO_REFRESH_SECONDS > 0) setInterval(load, AUTO_REFRESH_SECONDS * 1000);
+</script>
+</body>
+</html>
