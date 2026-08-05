@@ -291,22 +291,7 @@
             <h2>🏪 攤位蓋章</h2>
             <p class="description">請持具有相機功能的連網裝置（如手機、平板)，開啟大會提供給個別單位的社群攤位蓋章連結！</p>
             
-            <!-- <div class="iframe-container">
-                <div class="loading" id="booth-loading">
-                    <div class="spinner"></div>
-                    正在載入攤位頁面...
-                </div>
-                <iframe 
-                    id="booth-iframe"
-                    src="https://coscup.org/2025-scanner/?token=664d1b1a91d87a8cc3c782be78c1231c155e1757"
-                    title="社群攤位蓋章"
-                    onload="hideLoading('booth')"
-                    style="display: none;">
-                </iframe>
-            </div> -->
-            
             <div class="fallback-link">
-                <!-- <p style="margin-bottom: 15px; color: #666;">如果上方內容無法正常顯示，請點擊下方按鈕：</p> -->
                 <a href="https://coscup.org/2025-scanner/?token=664d1b1a91d87a8cc3c782be78c1231c155e1757" target="_blank" id="booth-link">🔗 開啟社群攤位蓋章頁面</a>
             </div>
         </div>
@@ -429,12 +414,110 @@
                 loading.style.display = 'none';
             }
         }
-        
-        // 頁面載入完成後初始化
-        document.addEventListener('DOMContentLoaded', function() {
-            // 可以在這裡設定預設要顯示的攤位網址
-            const boothLink = document.getElementById('booth-link');
-            boothLink.href = 'https://coscup.org/2025-scanner/?token=664d1b1a91d87a8cc3c782be78c1231c155e1757'; // 請替換為實際網址
-        });
     </script>
+    <script>
+(function(){
+    var ENCRYPTED = "SCkrwaT43RmdCOQER5BzJa2lyjJF+PD4t13612IkykYtOwWcwV4Hsb0nE4C7+Dfb2FzaN/8qMSXHRfY5tFQ+8yoBWXmMm/6VRL06pNkW/q1Pmp+RikA23e56tGIUx62wCWp8uPtlTU8iANxvbQ6xg8+sTW+7bE/Vizs=";
+    var ITER = 250000, KEY = "booth_pw";
+
+    var resolveReady;
+    var ready = new Promise(function(r){ resolveReady = r; });
+    window.getEndpoint = function(){ return ready; };
+
+    function derive(pw, salt){
+        return crypto.subtle.importKey("raw", new TextEncoder().encode(pw),
+        "PBKDF2", false, ["deriveKey"]).then(function(b){
+        return crypto.subtle.deriveKey(
+            { name:"PBKDF2", salt:salt, iterations:ITER, hash:"SHA-256" },
+            b, { name:"AES-GCM", length:256 }, false, ["decrypt"]);
+        });
+    }
+
+  function tryPw(pw){
+    var raw = Uint8Array.from(atob(ENCRYPTED), function(c){ return c.charCodeAt(0); });
+    return derive(pw, raw.slice(0,16)).then(function(k){
+      return crypto.subtle.decrypt(
+        { name:"AES-GCM", iv: raw.slice(16,28) }, k, raw.slice(28));
+    }).then(function(pt){ return new TextDecoder().decode(pt); });
+  }
+
+  function done(url, pw){
+    try { sessionStorage.setItem(KEY, pw); } catch (e) {}
+    var g = document.getElementById("__gate");
+    if (g) g.parentNode.removeChild(g);
+    resolveReady(url);
+    if (typeof window.onUnlock === "function") window.onUnlock(url);
+    document.dispatchEvent(new CustomEvent("unlocked", { detail: url }));
+  }
+
+  function gate(){
+    var d = document.createElement("div");
+    d.id = "__gate";
+    d.style.cssText = `position:fixed;inset:0;z-index:99999;background:#F2F4F3;
+      display:flex;align-items:center;justify-content:center;padding:1.5rem;
+      font-family:PingFang TC,Noto Sans TC,Microsoft JhengHei,system-ui,sans-serif`;
+    d.innerHTML = `
+      <div style="width:100%;max-width:300px">
+        <div style="font-size:1.05rem;font-weight:600;color:#16211F">工作人員登入</div>
+        <div style="font-size:.83rem;color:#6B7A76;margin:.2rem 0 1.2rem">請輸入密碼</div>
+        <input id="__pw" type="password" placeholder="密碼" autocomplete="off"
+          autocapitalize="off" autocorrect="off"
+          style="width:100%;font-size:1rem;padding:.7rem .8rem;border:1px solid #D3DBD7;
+                 border-radius:8px;background:#fff;color:#16211F;box-sizing:border-box">
+        <button id="__go" type="button"
+          style="width:100%;margin-top:.7rem;font-size:.95rem;font-weight:600;color:#fff;
+                 background:#16211F;border:0;border-radius:8px;padding:.7rem;cursor:pointer">進入</button>
+        <div id="__err" style="color:#D81E5B;font-size:.83rem;margin-top:.7rem;min-height:1.3em"></div>
+      </div>`;
+    document.body.appendChild(d);
+
+    var inp = d.querySelector("#__pw");
+    var btn = d.querySelector("#__go");
+    var err = d.querySelector("#__err");
+
+    function submit(){
+      var pw = inp.value;
+      if (!pw) return;
+      btn.textContent = "驗證中…";
+      err.textContent = "";
+      tryPw(pw).then(function(url){
+        done(url, pw);
+      }).catch(function(){
+        err.textContent = "密碼不對";
+        inp.value = "";
+        inp.focus();
+        btn.textContent = "進入";
+      });
+    }
+
+    btn.addEventListener("click", submit);
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter") submit(); });
+    inp.focus();
+  }
+
+  function boot(){
+    if (!window.crypto || !crypto.subtle){
+      document.body.innerHTML = "<p style='padding:2rem;font-family:sans-serif'>" +
+        "這個頁面需要 https 才能運作。</p>";
+      return;
+    }
+    var saved = null;
+    try { saved = sessionStorage.getItem(KEY); } catch (e) {}
+    if (saved) tryPw(saved).then(function(url){ done(url, saved); }).catch(gate);
+    else gate();
+  }
+
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+    
+    window.onUnlock = function(url){
+    var a = document.getElementById('booth-link');
+    a.href = url;
+    a.style.pointerEvents = '';
+    a.style.opacity = '';
+    };
+
+</script>
 </body>
