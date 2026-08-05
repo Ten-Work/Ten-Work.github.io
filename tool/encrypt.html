@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>端點加密工具（本地使用）</title>
+<style>
+:root{
+  --paper:#F2F4F3; --card:#fff; --ink:#16211F; --muted:#6B7A76;
+  --rule:#D3DBD7; --ok:#1F6F8B; --warn:#D81E5B;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --sans:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+     font-size:15px;line-height:1.6;padding:2rem 1rem 4rem}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:1.25rem;margin:0 0 .3rem}
+.sub{color:var(--muted);font-size:.85rem;margin-bottom:1.6rem}
+label{display:block;font-size:.8rem;font-weight:600;margin:1.1rem 0 .3rem}
+.hint{font-weight:400;color:var(--muted);font-size:.78rem}
+input,textarea{
+  width:100%;font-family:var(--mono);font-size:.85rem;
+  color:var(--ink);background:var(--card);
+  border:1px solid var(--rule);border-radius:6px;padding:.55rem .7rem;
+}
+textarea{resize:vertical;line-height:1.45;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+button{
+  font-family:var(--sans);font-size:.9rem;font-weight:600;
+  color:#fff;background:var(--ink);border:0;border-radius:6px;
+  padding:.6rem 1.4rem;cursor:pointer;margin-top:1.3rem;
+}
+button:hover{background:#2A3937}
+button.ghost{background:var(--card);color:var(--ink);border:1px solid var(--rule);
+             font-weight:400;font-size:.78rem;padding:.3rem .8rem;margin:0}
+.out{margin-top:1.8rem;padding-top:1.4rem;border-top:1px solid var(--rule);display:none}
+.out.show{display:block}
+.row{display:flex;align-items:center;gap:.6rem;margin-bottom:.4rem}
+.row .lbl{font-size:.85rem;font-weight:600}
+.verify{font-size:.82rem;padding:.5rem .7rem;border-radius:6px;margin-bottom:.9rem}
+.verify.good{background:#E7F1F5;color:#175A72}
+.verify.bad{background:#FCE9EF;color:#9B1140}
+.note{background:#FDF3E7;border:1px solid #EBD9C2;color:#7A5A2E;
+      font-size:.8rem;padding:.7rem .9rem;border-radius:6px;margin-top:2rem}
+.how{font-size:.83rem;color:var(--muted);margin-top:1.2rem}
+.how b{color:var(--ink)}
+code{font-family:var(--mono);font-size:.9em;background:#E8ECEA;padding:.1em .35em;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>端點加密工具</h1>
+<div class="sub">在自己電腦上開這個檔案就好，不要上傳。輸入的內容不會送到任何地方。</div>
+
+<label>API 端點網址
+  <span class="hint">要保護的那串；換 API 時回來重跑一次就好</span></label>
+<input id="endpoint" type="text" placeholder="https://...">
+
+<label>密碼
+  <span class="hint">發給攤位夥伴的那組</span></label>
+<input id="pw" type="text" placeholder="輸入密碼">
+
+<button id="go" type="button">產生程式碼</button>
+
+<div class="out" id="out">
+  <div id="verify"></div>
+  <div class="row">
+    <span class="lbl">貼進你網頁的程式碼</span>
+    <button class="ghost" id="copy" type="button">複製</button>
+  </div>
+  <textarea id="snippet" rows="16" readonly spellcheck="false"></textarea>
+
+  <div class="how">
+    <b>怎麼用：</b>整段貼進你掃描頁的 <code>&lt;/body&gt;</code> 前面，貼在你自己的 script <b>之前</b>。<br>
+    它會自己蓋一層密碼畫面，不用另外貼 HTML 或 CSS。<br><br>
+    <b>拿端點：</b>把你原本寫死端點的地方改成
+    <code>const url = await getEndpoint();</code><br>
+    或是把初始化包成 <code>window.onUnlock = function(url){ ... }</code>，解鎖後會自動被呼叫。
+  </div>
+</div>
+
+<div class="note">
+  每次按產生，字串都會不一樣（每次用新的隨機 salt 和 IV），這正常，同一組密碼一樣解得開。<br>
+  按了沒反應的話，是瀏覽器在 <code>file://</code> 下擋掉加密 API：改用
+  <code>python3 -m http.server 8000</code> 開，再連 <code>http://localhost:8000/encrypt.html</code>。
+</div>
+
+</div>
+
+<script>
+const ITER = 250000;
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+async function deriveKey(password, salt){
+  const base = await crypto.subtle.importKey(
+    "raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name:"PBKDF2", salt, iterations:ITER, hash:"SHA-256" },
+    base, { name:"AES-GCM", length:256 }, false, ["encrypt","decrypt"]);
+}
+
+async function encrypt(plain, password){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv   = crypto.getRandomValues(new Uint8Array(12));
+  const key  = await deriveKey(password, salt);
+  const ct   = new Uint8Array(await crypto.subtle.encrypt(
+    { name:"AES-GCM", iv }, key, enc.encode(plain)));
+  const out = new Uint8Array(salt.length + iv.length + ct.length);
+  out.set(salt, 0); out.set(iv, salt.length); out.set(ct, salt.length + iv.length);
+  return btoa(String.fromCharCode.apply(null, out));
+}
+
+async function decrypt(b64, password){
+  const raw  = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  const key  = await deriveKey(password, raw.slice(0, 16));
+  const pt   = await crypto.subtle.decrypt(
+    { name:"AES-GCM", iv: raw.slice(16, 28) }, key, raw.slice(28));
+  return dec.decode(pt);
+}
+
+function buildSnippet(blob){
+  return [
+'<' + 'script>',
+'(function(){',
+'  var ENCRYPTED = "' + blob + '";',
+'  var ITER = ' + ITER + ', KEY = "booth_pw";',
+'',
+'  var ready, endpoint = null;',
+'  window.getEndpoint = function(){ return ready; };',
+'  ready = new Promise(function(res){ window.__res = res; });',
+'',
+'  function derive(pw, salt){',
+'    return crypto.subtle.importKey("raw", new TextEncoder().encode(pw),',
+'      "PBKDF2", false, ["deriveKey"]).then(function(b){',
+'      return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:ITER,',
+'        hash:"SHA-256"}, b, {name:"AES-GCM",length:256}, false, ["decrypt"]);',
+'    });',
+'  }',
+'',
+'  function tryPw(pw){',
+'    var raw = Uint8Array.from(atob(ENCRYPTED), function(c){ return c.charCodeAt(0); });',
+'    return derive(pw, raw.slice(0,16)).then(function(k){',
+'      return crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(16,28)}, k, raw.slice(28));',
+'    }).then(function(pt){ return new TextDecoder().decode(pt); });',
+'  }',
+'',
+'  function done(url, pw){',
+'    endpoint = url;',
+'    try { sessionStorage.setItem(KEY, pw); } catch(e){}',
+'    var g = document.getElementById("__gate"); if (g) g.remove();',
+'    window.__res(url);',
+'    if (typeof window.onUnlock === "function") window.onUnlock(url);',
+'    document.dispatchEvent(new CustomEvent("unlocked", { detail: url }));',
+'  }',
+'',
+'  function gate(){',
+'    var d = document.createElement("div");',
+'    d.id = "__gate";',
+'    d.style.cssText = "position:fixed;inset:0;z-index:99999;background:#F2F4F3;' +
+                      'display:flex;align-items:center;justify-content:center;padding:1.5rem;' +
+                      'font-family:\\'PingFang TC\\',\\'Noto Sans TC\\',system-ui,sans-serif";',
+'    d.innerHTML =',
+'      \'<div style="width:100%;max-width:300px">\' +',
+'      \'<div style="font-size:1.05rem;font-weight:600;color:#16211F">工作人員登入</div>\' +',
+'      \'<div style="font-size:.83rem;color:#6B7A76;margin:.2rem 0 1.2rem">請輸入密碼</div>\' +',
+'      \'<input id="__pw" type="password" placeholder="密碼" autocomplete="off" \' +',
+'      \'autocapitalize="off" autocorrect="off" style="width:100%;font-size:1rem;padding:.7rem .8rem;\' +',
+'      \'border:1px solid #D3DBD7;border-radius:8px;background:#fff;color:#16211F;box-sizing:border-box">\' +',
+'      \'<button id="__go" style="width:100%;margin-top:.7rem;font-size:.95rem;font-weight:600;\' +',
+'      \'color:#fff;background:#16211F;border:0;border-radius:8px;padding:.7rem;cursor:pointer">進入</button>\' +',
+'      \'<div id="__err" style="color:#D81E5B;font-size:.83rem;margin-top:.7rem;min-height:1.3em"></div>\' +',
+'      \'</div>\';',
+'    document.body.appendChild(d);',
+'',
+'    var inp = d.querySelector("#__pw"), btn = d.querySelector("#__go"),',
+'        err = d.querySelector("#__err");',
+'    function submit(){',
+'      var pw = inp.value; if (!pw) return;',
+'      btn.textContent = "驗證中…"; err.textContent = "";',
+'      tryPw(pw).then(function(url){ done(url, pw); })',
+'        .catch(function(){ err.textContent = "密碼不對"; inp.value = ""; inp.focus();',
+'                           btn.textContent = "進入"; });',
+'    }',
+'    btn.addEventListener("click", submit);',
+'    inp.addEventListener("keydown", function(e){ if (e.key === "Enter") submit(); });',
+'    inp.focus();',
+'  }',
+'',
+'  function boot(){',
+'    var saved = null;',
+'    try { saved = sessionStorage.getItem(KEY); } catch(e){}',
+'    if (saved) tryPw(saved).then(function(url){ done(url, saved); }).catch(gate);',
+'    else gate();',
+'  }',
+'',
+'  if (document.readyState === "loading")',
+'    document.addEventListener("DOMContentLoaded", boot);',
+'  else boot();',
+'})();',
+'<' + '/script>'
+  ].join("\n");
+}
+
+document.getElementById("go").addEventListener("click", async () => {
+  const endpoint = document.getElementById("endpoint").value.trim();
+  const pw       = document.getElementById("pw").value;
+  const out      = document.getElementById("out");
+  const verify   = document.getElementById("verify");
+
+  if (!endpoint || !pw){ alert("端點和密碼都要填"); return; }
+  if (!crypto.subtle){ alert("這個環境沒有 crypto.subtle，請改用 http://localhost 開"); return; }
+
+  try {
+    const blob = await encrypt(endpoint, pw);
+    const back = await decrypt(blob, pw);          // 立刻解回來驗證
+    verify.className = "verify " + (back === endpoint ? "good" : "bad");
+    verify.textContent = back === endpoint
+      ? "已驗證：這組密碼解得回原本的端點。"
+      : "解回來的內容不一致，請重試。";
+    document.getElementById("snippet").value = buildSnippet(blob);
+    out.classList.add("show");
+  } catch (err){
+    alert("加密失敗：" + err.message);
+  }
+});
+
+document.getElementById("copy").addEventListener("click", () => {
+  const ta = document.getElementById("snippet");
+  ta.select();
+  navigator.clipboard.writeText(ta.value).catch(() => document.execCommand("copy"));
+  document.getElementById("copy").textContent = "已複製";
+  setTimeout(() => document.getElementById("copy").textContent = "複製", 1500);
+});
+</script>
+</body>
+</html>
