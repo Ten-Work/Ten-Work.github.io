@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Taiwan Kotlin User Group</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -193,10 +194,82 @@
             text-align: center;
         }
 
-        .ebook-item .qr-code {
+        .book-flip {
             width: 200px;
             height: 200px;
             margin: 0 auto;
+            display: block;
+            padding: 0;
+            border: none;
+            background: none;
+            cursor: pointer;
+            perspective: 1000px;
+            transition: transform 0.3s ease;
+        }
+
+        .book-flip:hover {
+            transform: scale(1.05);
+        }
+
+        .book-flip:focus-visible {
+            outline: 3px solid #764ba2;
+            outline-offset: 6px;
+            border-radius: 15px;
+        }
+
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .book-flip.flipped .flip-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-front,
+        .flip-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            background: #f8f9fa;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .flip-front img {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 10px;
+        }
+
+        .flip-back {
+            transform: rotateY(180deg);
+            background: #fff;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px;
+        }
+
+        .flip-back .cap {
+            font-size: 12px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .flip-back .rawlink {
+            font-size: 10px;
+            color: #666;
+            word-break: break-all;
+            line-height: 1.4;
         }
 
         .ebook-title {
@@ -242,9 +315,15 @@
                 gap: 20px;
             }
 
-            .ebook-item .qr-code {
+            .book-flip {
                 width: 150px;
                 height: 150px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .flip-inner {
+                transition: none;
             }
         }
 
@@ -324,41 +403,71 @@
 
         <div id="ebooks" class="tab-content">
             <h2>📚 推薦書</h2>
-            <p class="description">精選優質Kotlin書推薦！</p>
+            <p class="description">精選優質Kotlin書推薦！點一下封面出現購書 QR Code。</p>
             
             <div class="ebook-grid">
                 <div class="ebook-item">
-                    <div class="qr-code">
-                        <img src="https://cf-assets2.tenlong.com.tw/products/images/000/138/542/webp/9789865021870.webp?1564974267" alt="電子書1 封面" />
-                    </div>
+                    <button class="book-flip" type="button" aria-label="顯示購書 QR Code"
+                            data-buy="https://www.tenlong.com.tw/products/9789865021870">
+                        <div class="flip-inner">
+                            <div class="flip-front">
+                                <img src="https://cf-assets2.tenlong.com.tw/products/images/000/138/542/webp/9789865021870.webp?1564974267" alt="電子書1 封面" />
+                            </div>
+                            <div class="flip-back"><span class="cap">掃描購書</span></div>
+                        </div>
+                    </button>
                     <div class="ebook-title">深入淺出 Kotlin</div>
                 </div>
 
                 <div class="ebook-item">
-                    <div class="qr-code">
-                        <img src="https://cf-assets2.tenlong.com.tw/products/images/000/147/278/webp/MP12013.webp?1586946727" alt="電子書2 封面" />
-                    </div>
+                    <button class="book-flip" type="button" aria-label="顯示購書 QR Code"
+                            data-buy="https://www.tenlong.com.tw/products/9789864344796">
+                        <div class="flip-inner">
+                            <div class="flip-front">
+                                <img src="https://cf-assets2.tenlong.com.tw/products/images/000/147/278/webp/MP12013.webp?1586946727" alt="電子書2 封面" />
+                            </div>
+                            <div class="flip-back"><span class="cap">掃描購書</span></div>
+                        </div>
+                    </button>
                     <div class="ebook-title">Kotlin 權威 2.0：Android 專家養成術</div>
                 </div>
 
                 <div class="ebook-item">
-                    <div class="qr-code">
-                        <img src="https://cf-assets2.tenlong.com.tw/products/images/000/168/109/webp/9789864348978_bc.webp?1633608842" alt="電子書3 封面" />
-                    </div>
+                    <button class="book-flip" type="button" aria-label="顯示購書 QR Code"
+                            data-buy="https://www.tenlong.com.tw/products/9789864348978">
+                        <div class="flip-inner">
+                            <div class="flip-front">
+                                <img src="https://cf-assets2.tenlong.com.tw/products/images/000/168/109/webp/9789864348978_bc.webp?1633608842" alt="電子書3 封面" />
+                            </div>
+                            <div class="flip-back"><span class="cap">掃描購書</span></div>
+                        </div>
+                    </button>
                     <div class="ebook-title">老姐要用 Kotlin 寫專案：從 Server 到 Android APP 的開發生存日記</div>
                 </div>
 
                 <div class="ebook-item">
-                    <div class="qr-code">
-                        <img src="https://cf-assets2.tenlong.com.tw/products/images/000/178/701/webp/9786263331136_bc.webp?1655789803" alt="電子書4 封面" />
-                    </div>
+                    <button class="book-flip" type="button" aria-label="顯示購書 QR Code"
+                            data-buy="https://www.tenlong.com.tw/products/9786263331136">
+                        <div class="flip-inner">
+                            <div class="flip-front">
+                                <img src="https://cf-assets2.tenlong.com.tw/products/images/000/178/701/webp/9786263331136_bc.webp?1655789803" alt="電子書4 封面" />
+                            </div>
+                            <div class="flip-back"><span class="cap">掃描購書</span></div>
+                        </div>
+                    </button>
                     <div class="ebook-title">Kotlin Collection 全方位解析攻略 : 精通原理及實戰，寫出流暢好維護的程式</div>
                 </div>
 
                 <div class="ebook-item">
-                    <div class="qr-code">
-                        <img src="https://cf-assets2.tenlong.com.tw/products/images/000/186/845/webp/9786263333796_bc.webp?1676359714" alt="電子書5 封面" />
-                    </div>
+                    <button class="book-flip" type="button" aria-label="顯示購書 QR Code"
+                            data-buy="https://www.tenlong.com.tw/products/9786263333796">
+                        <div class="flip-inner">
+                            <div class="flip-front">
+                                <img src="https://cf-assets2.tenlong.com.tw/products/images/000/186/845/webp/9786263333796_bc.webp?1676359714" alt="電子書5 封面" />
+                            </div>
+                            <div class="flip-back"><span class="cap">掃描購書</span></div>
+                        </div>
+                    </button>
                     <div class="ebook-title">Kotlin 小宇宙：使用 Coroutine 優雅的執行非同步任務</div>
                 </div>
             </div>
@@ -519,5 +628,32 @@
     a.style.opacity = '';
     };
 
+    document.querySelectorAll('.book-flip').forEach(function(card){
+        card.addEventListener('click', function(){
+            var back = card.querySelector('.flip-back');
+            var url  = card.dataset.buy;
+
+            if (!back.dataset.done){
+                var el;
+                if (url && window.QRCode){
+                    el = document.createElement('div');
+                    back.insertBefore(el, back.firstChild);
+                    new QRCode(el, { text: url, width: 140, height: 140,
+                                    correctLevel: QRCode.CorrectLevel.M });
+                } else {
+                    el = document.createElement('div');
+                    el.className = 'rawlink';
+                    el.textContent = url || '尚未設定購書網址';
+                    back.insertBefore(el, back.firstChild);
+                }
+                back.dataset.done = '1';
+            }
+
+            document.querySelectorAll('.book-flip.flipped').forEach(function(o){
+                if (o !== card) o.classList.remove('flipped');
+            });
+            card.classList.toggle('flipped');
+        });
+    });
 </script>
 </body>
