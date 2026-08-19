@@ -15,40 +15,43 @@ title: 泡泡舒心 隱私權政策
 
 隱私權保護政策內容，包括本應用程式如何處理在您使用服務時收集到的個人識別資料。隱私權保護政策不適用於本應用程式以外的相關連結網站，也不適用於非本應用程式所委託或參與管理的人員。
 
-### 二、個人資料的蒐集、處理及利用方式
+### 二、個人資料的蒐集、處理及刪除
 
-*   當您下載本應用程式或使用本應用程式所提供之功能服務時，我們將視該服務功能性質，請您提供必要的個人資料，並在該特定目的範圍內處理及利用您的個人資料；非經您書面同意，本應用程式不會將個人資料用於其他用途。
-*   本應用程式在您使用服務信箱、會員操作等功能時，會保留您所提供的姓名、電子郵件地址、聯絡方式及使用時間等。
-*   於一般瀏覽時，伺服器會自行記錄相關行為，包括您使用連線設備的IP位址、使用時間、使用的作業系統、瀏覽及點選資料記錄等，做為我們增進服務的參考依據，此記錄為內部應用，絕不對外公佈。
+我們不會蒐集或接收您的任何個人資料，也未架設任何伺服器儲存您的資料。
 
-### 三、資料之保護
+本應用程式僅在您的裝置本機儲存遊戲進度，這些資料不會上傳。由於我們未持有您的資料，因此沒有向我們提出資料刪除申請的程序；裝置本機的資料您可隨時自行完全刪除：
 
-*   本應用程式主機均設有防火牆、防毒系統等相關的各項資訊安全設備及必要的安全防護措施，加以保護網站及您的個人資料採用嚴格的保護措施，只由經過授權的人員才能接觸您的個人資料，相關處理人員皆簽有保密合約，如有違反保密義務者，將會受到相關的法律處分。
-*   如因業務需要有必要委託其他單位提供服務時，本應用程式亦會嚴格要求其遵守保密義務，並且採取必要檢查程序以確定其將確實遵守。
+- 方法一：解除安裝本應用程式
+- 方法二：設定 → 應用程式 → 泡泡舒心 → 儲存空間 → 清除資料
 
-### 四、對外的相關連結  
+關於 Google AdMob 所收集的資料（詳見第五條），您可在「設定 → Google → 廣告」中重設或刪除廣告 ID，或選擇退出廣告個人化。該部分資料的保留與刪除，依 Google 隱私權政策辦理。
 
-您也可經由本應用程式所提供的連結，點選進入其他網站。但該連結網站不適用本應用程式的隱私權保護政策，您必須參考該連結網站中的隱私權保護政策。
+### 三、資訊的分享政策
 
-### 五、與第三人共用個人資料之政策
+除非取得您的同意，本程式絕不會將您的手機識別資料揭露予其他公司、機構或個人，或使用於解決程式回報問題以外之其他用途。
 
-本應用程式絕不會提供、交換、出租或出售任何您的個人資料給其他個人、團體、私人企業或公務機關，但有法律依據或合約義務者，不在此限。
+但本程式使用 Google AdMob 時，第五條所述之廣告相關資料會分享給 Google 作為廣告投放、分析與詐騙防範用途，不在此限。
 
-前項但書之情形包括不限於：
+### 四、程式對外的相關連結
 
-*   經由您書面同意。
-*   法律明文規定。
-*   為免除您生命、身體、自由或財產上之危險。
-*   與公務機關或學術研究機構合作，基於公共利益為統計或學術研究而有必要，且資料經過提供者處理或蒐集者依其揭露方式無從識別特定之當事人。
-*   當您在網站的行為，違反服務條款或可能損害或妨礙網站與其他使用者權益或導致任何人遭受損害時，經網站管理單位研析揭露您的個人資料是為了辨識、聯絡或採取法律行動所必要者。
-*   有利於您的權益。
-*   本應用程式委託廠商協助蒐集、處理或利用您的個人資料時，將對委外廠商或個人善盡監督管理之責。
+本程式提供其他程式與網站的網路連結，您可經由本程式提供的連結，點選進入該程式與網站服務，但該連結程式與網站不適用於本程式的隱私權保護政策，您必須參考該連結程式與網站中的隱私權保護政策。
 
-### 六、暫存資料之使用  
+### 五、第三方函式庫與資料安全性
 
-為了提供您最佳的服務，本應用程式會在您的裝置中放置一些暫存資料，包括不限於會員信任憑證和遊戲紀錄，如有敏感性資料，也會進行加密處理再儲存。
+本程式為了提供免費服務，整合了行動廣告服務，會使用到第三方廣告系統函式庫。目前使用的第三方函式庫包括 Google AdMob。
 
-### 七、隱私權保護政策之修正
+針對 Google AdMob 的使用，我們依據 Google Play 政策進行以下說明：
+
+- **資料收集目的**：廣告投放（Advertising or Marketing）、分析（Analytics）、詐騙偵測與安全性（Fraud prevention and security）。
+- **收集的資料類型**：
+    - 裝置或其他識別碼：如廣告 ID（Advertising ID）。
+    - 應用程式資訊與效能：如當機記錄（Crash logs）與診斷資料（Diagnostics）。
+    - 應用程式活動：如廣告瀏覽與點擊紀錄。
+- **傳輸安全**：AdMob SDK 所收集的資料，在傳輸過程中均使用 TLS 協定加密。
+
+Google 如何使用這些資料，請參閱 Google 隱私權政策：<https://policies.google.com/privacy>
+
+### 六、隱私權保護政策之修正
 
 本應用程式隱私權保護政策將因應需求隨時進行修正，修正後的條款將刊登於網站上。
 
@@ -72,40 +75,43 @@ I'm glad you like "PopRelax" (hereafter collectively referred to as "this applic
 
 The content of the privacy protection policy, including how this application handles personally identifiable information collected when you use the service. The privacy protection policy does not apply to related linked websites other than this application, nor does it apply to personnel who are not entrusted or participate in the management of this application.
 
-### 2. Collection, processing and use of personal data
+### 2. Collection, Use, and Deletion of Personal Data
 
-* When you download this application or use the functional services provided by this application, we will consider the nature of the service function and ask you to provide the necessary personal information, and process and use your personal information within the scope of the specific purpose; Without your written consent, this application will not use personal data for other purposes.
-* This application will retain the name, email address, contact information and usage time you provided when you use the service mailbox, member operation and other functions.
-* During general browsing, the server will record relevant behaviors by itself, including the IP address of the connected device you use, the time of use, the operating system you use, browsing and clicking data records, etc., as a reference for us to improve our services, This record is for internal use and will never be released to the public.
+We do not collect or receive any personal data ourselves, and we operate no server that stores your data.
 
-### 3. Data Protection
+The App stores game progress only locally on your device, and this data is never uploaded. Because we hold no data about you, there is no process for requesting data deletion from us; you can delete the locally stored data yourself at any time:
 
-* This application host is equipped with firewalls, anti-virus systems and other related information security equipment and necessary security protection measures to protect the website and your personal data. Strict protection measures are adopted, and only authorized personnel can contact you For personal data, the relevant processing personnel have signed a confidentiality contract, and those who violate the confidentiality obligation will be subject to relevant legal sanctions.
-* If it is necessary to entrust other units to provide services due to business needs, this application will also strictly require them to abide by their confidentiality obligations, and take necessary inspection procedures to ensure that they will actually comply.
+- Option 1: Uninstall the App
+- Option 2: Settings → Apps → PopRelax → Storage → Clear data
+
+Regarding data collected by Google AdMob (see Section 5), you can reset or delete your advertising ID, or opt out of ad personalization, via Settings → Google → Ads on your device. Retention and deletion of that data is governed by Google's Privacy Policy.
+
+### 3. Data sharing policy
+
+Unless we obtain your consent, this application will never disclose your device identifiers to other companies, organizations, or individuals, or use them for any purpose other than resolving reported issues with the application.
+
+This does not apply to Google AdMob: the advertising-related data described in Section 5 is shared with Google for advertising, analytics, and fraud prevention purposes.
 
 ### 4. External related links
 
 You can also click to enter other websites through the links provided by this application. However, the linked website does not apply to the privacy protection policy of this application, and you must refer to the privacy protection policy in the linked website.
 
-### 5. Policy on sharing personal data with third parties
+### 5. Third-party libraries and data safety
 
-This application will never provide, exchange, rent or sell any of your personal information to other individuals, groups, private companies or public agencies, but there is no legal basis or contractual obligations.
+In order to provide this application free of charge, it integrates mobile advertising services and therefore uses third-party advertising libraries. The third-party library currently in use is Google AdMob.
 
-The circumstances of the proviso in the preceding paragraph include but are not limited to:
+In accordance with Google Play policy, we disclose the following regarding our use of Google AdMob:
 
-* With your written consent.
-* As expressly provided by law.
-* To avoid danger to your life, body, liberty or property.
-* Cooperation with public agencies or academic research institutions is necessary for statistical or academic research based on public interests, and the data is processed by the provider or the collector cannot identify a specific party based on the way it is disclosed.
-* When your behavior on the website violates the terms of service or may damage or hinder the rights and interests of the website and other users or cause anyone to suffer damage, the website management unit researches and discloses your personal information for the purpose of identifying, contacting or taking legal action necessary.
-* In favor of your interests.
-* When the app entrusts the vendor to assist in the collection, processing or use of your personal data, it will be responsible for the supervision and management of the outsourced vendor or individual.
+- **Purposes of data collection**: Advertising or Marketing, Analytics, Fraud prevention and security.
+- **Types of data collected**:
+    - Device or other identifiers: such as the Advertising ID.
+    - App info and performance: such as crash logs and diagnostics.
+    - App activity: such as ad impressions and clicks.
+- **Security in transit**: All data collected by the AdMob SDK is encrypted in transit using the TLS protocol.
 
-### 6. Use of Temporary Data
+For how Google uses this data, please refer to the Google Privacy Policy: <https://policies.google.com/privacy>
 
-In order to provide you with the best service, this app will store some temporary data in your device, including but not limited to member trust certificates and game records. If there is sensitive data, it will also be encrypted before storage.
-
-### 7. Amendments to Privacy Protection Policy
+### 6. Amendments to Privacy Protection Policy
 
 This application privacy protection policy will be amended at any time in response to demand, and the amended terms will be published on the website.
 
