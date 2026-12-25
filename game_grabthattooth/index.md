@@ -27,9 +27,9 @@ Kate Lee。
 <br/>
 <br/>
 
-# GrabThatTooth
+# GrabThatTooth!
 
-Glad that you like "GrabThatTooth" (hereinafter collectively referred to as "this application"). This application is a mini-game featuring a claw machine and tooth extraction.
+Glad that you like "GrabThatTooth!" (hereinafter collectively referred to as "this application"). This application is a mini-game featuring a claw machine and tooth extraction.
 
 ###  Introduction to the rules
 
