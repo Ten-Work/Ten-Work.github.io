@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作品相關</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; padding: 30px 20px; background: #f9f9fb; color: #333; margin: 0; }
+    .card { max-width: 400px; margin: 0 auto; background: #fff; padding: 28px 24px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .header { text-align: center; margin-bottom: 24px; }
+    .header img { width: 88px; height: 88px; border-radius: 20px; object-fit: cover; margin-bottom: 12px; }
+    .header h1 { font-size: 20px; margin: 0 0 6px; }
+    .header p { font-size: 13px; color: #777; margin: 0; }
+    .section-title { font-size: 13px; font-weight: bold; color: #888; margin: 20px 0 10px; letter-spacing: 0.5px; }
+    .btn { display: block; text-align: center; text-decoration: none; padding: 12px; border-radius: 10px; margin-bottom: 10px; font-weight: bold; font-size: 15px; }
+    .btn-fb { background: #1877F2; color: #fff; }
+    .btn-line { background: #06C755; color: #fff; }
+    .credit-list { list-style: none; padding: 0; margin: 0; font-size: 14px; color: #555; }
+    .credit-list li { padding: 8px 0; border-bottom: 1px solid #f0f0f2; display: flex; justify-content: space-between; }
+    .credit-list li:last-child { border-bottom: none; }
+    .credit-list a { color: #1877F2; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <img src="../app_icon.png" alt="App Icon">
+      <h1>抓住那顆牙</h1>
+      <p>開發者：Kate Lee</p>
+    </div>
+
+    <div class="section-title">作者與周邊</div>
+    <a class="btn btn-fb" href="https://www.facebook.com/SisWithKotlin" target="_blank">追蹤作者 Facebook</a>
+
+    <!-- 未來 LINE 貼圖上架後，把這行註解拿掉就會直接出現綠色按鈕 -->
+    <!-- <a class="btn btn-line" href="你的LINE貼圖網址" target="_blank">下載官方 LINE 貼圖</a> -->
+
+    <div class="section-title">素材來源與感謝</div>
+    <ul class="credit-list">
+      <li>
+        <span>音效</span>
+        <a href="https://taira-komori.net/freesoundtw.html" target="_blank">小森平的免費下載音效</a>
+      </li>
+    </ul>
+  </div>
+</body>
+</html>
+
