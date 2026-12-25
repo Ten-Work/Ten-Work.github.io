@@ -1,0 +1,178 @@
+---
+permalink: /404.html
+---
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Page Not Found</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            text-align: center;
+            padding: 2rem;
+            max-width: 400px;
+        }
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        h1 { font-size: 1.5rem; margin-bottom: 1rem; }
+        p { font-size: 1rem; margin-bottom: 2rem; opacity: 0.9; }
+        .button {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: transform 0.2s;
+            margin: 0.5rem;
+        }
+        .button:hover { transform: translateY(-2px); }
+        .secondary { background: rgba(255, 255, 255, 0.2); color: white; }
+        .countdown { margin-top: 2rem; font-size: 0.9rem; opacity: 0.8; }
+        #app-redirect-box { display: none; }
+    </style>
+</head>
+<body>
+    <!-- 符合 App 目錄時顯示的轉址畫面 -->
+    <div class="container" id="app-redirect-box">
+        <div class="icon">📱</div>
+        <h1 id="title">正在開啟 App...</h1>
+        <p id="description">如果 App 沒有自動開啟，10秒後將前往 Google Play</p>
+        <br>
+        <a href="#" class="button secondary" id="playStoreBtn">前往 Google Play</a>
+        <div class="countdown">
+            <span id="timer"></span>
+        </div>
+    </div>
+
+    <!-- 其他一般路徑（含 app-ads.txt 若不存在時）顯示的標準 404 畫面 -->
+    <div class="container" id="normal-404-box">
+        <h1>404 找不到頁面</h1>
+        <p>您造訪的網址不存在。</p>
+        <a href="/" class="button">回到首頁</a>
+    </div>
+
+    <script>
+        // 【設定區】不同目錄對應不同 App，以後有新 App 只要在這裡多加一組即可
+        const APP_ROUTES = {
+            '/game_1a2b/room/': {
+                scheme: 'guessnumber',
+                playStoreUrl: 'https://google.com'
+            }
+            // 範例：以後有第二個 App 可以這樣加
+            // '/other_game/': {
+            //     scheme: 'othergamescheme',
+            //     playStoreUrl: 'https://google.com'
+            // }
+        };
+
+        const currentPath = window.location.pathname;
+        const matchedPrefix = Object.keys(APP_ROUTES).find(prefix => currentPath.startsWith(prefix));
+
+        if (matchedPrefix) {
+            const appConfig = APP_ROUTES[matchedPrefix];
+
+            // 切換顯示畫面
+            document.getElementById('normal-404-box').style.display = 'none';
+            document.getElementById('app-redirect-box').style.display = 'block';
+            document.title = '開啟 App';
+
+            const i18n = {
+                'zh-TW': {
+                    title: '正在開啟 App...',
+                    description: '如果 App 沒有自動開啟，10秒後將前往 Google Play',
+                    playStore: '前往 Google Play',
+                    countdown: (n) => `${n} 秒後將前往 Google Play`,
+                    redirecting: '正在跳轉到 Google Play...'
+                },
+                'zh-CN': {
+                    title: '正在打开 App...',
+                    description: '如果 App 没有自动打开，10秒后将前往 Google Play',
+                    playStore: '前往 Google Play',
+                    countdown: (n) => `${n} 秒后将前往 Google Play`,
+                    redirecting: '正在跳转到 Google Play...'
+                },
+                'en': {
+                    title: 'Opening App...',
+                    description: 'If the app doesn\'t open automatically, redirecting to Google Play in 10 seconds',
+                    playStore: 'Go to Google Play',
+                    countdown: (n) => `Redirecting to Google Play in ${n} seconds`,
+                    redirecting: 'Redirecting to Google Play...'
+                },
+                'ja': {
+                    title: 'アプリを開いています...',
+                    description: 'アプリが自動的に開かない場合は、10秒後に Google Play に移動します',
+                    playStore: 'Google Play へ',
+                    countdown: (n) => `${n} 秒後に Google Play に移動します`,
+                    redirecting: 'Google Play に移動中...'
+                },
+                'ko': {
+                    title: '앱을 여는 중...',
+                    description: '앱이 자동으로 열리지 않으면 10초 후 Google Play로 이동합니다',
+                    playStore: 'Google Play로 이동',
+                    countdown: (n) => `${n}초 후 Google Play로 이동합니다`,
+                    redirecting: 'Google Play로 이동 중...'
+                }
+            };
+
+            function detectLanguage() {
+                const lang = navigator.language || navigator.userLanguage;
+                if (i18n[lang]) return lang;
+                const mainLang = lang.split('-')[0];
+                if (mainLang === 'zh') {
+                    return lang.toLowerCase().includes('tw') || lang.toLowerCase().includes('hk') ? 'zh-TW' : 'zh-CN';
+                }
+                return i18n[mainLang] ? mainLang : 'en';
+            }
+
+            const t = i18n[detectLanguage()];
+            const playStoreBtn = document.getElementById('playStoreBtn');
+            document.getElementById('title').textContent = t.title;
+            document.getElementById('description').textContent = t.description;
+            playStoreBtn.textContent = t.playStore;
+            playStoreBtn.href = appConfig.playStoreUrl;
+
+            const fullPath = window.location.pathname + window.location.search;
+            const host = 'ten-work.github.io';
+            const path = fullPath.replace(/^\//, '');
+            const appUrl = `${appConfig.scheme}://${host}/${path}`;
+
+            let countdown = 10;
+            const timerElement = document.getElementById('timer');
+
+            function updateCountdown() {
+                if (countdown > 0) {
+                    timerElement.textContent = t.countdown(countdown);
+                    countdown--;
+                    setTimeout(updateCountdown, 1000);
+                } else {
+                    timerElement.textContent = t.redirecting;
+                }
+            }
+
+            window.location.href = appUrl;
+            updateCountdown();
+            setTimeout(() => window.location.replace(appConfig.playStoreUrl), 10000);
+        }
+    </script>
+</body>
+</html>
